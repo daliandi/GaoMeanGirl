@@ -37,16 +37,18 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
 
         // 保存订单项并计算总金额
         BigDecimal totalAmount = BigDecimal.ZERO;
-        for (OrderItem item : items) {
-            item.setOrderId(order.getId());
-            item.setCreateTime(new Date());
-            // 计算小计
-            BigDecimal price = item.getProductPrice() != null ? item.getProductPrice() : BigDecimal.ZERO;
-            int quantity = item.getQuantity() != null ? item.getQuantity() : 0;
-            BigDecimal subtotal = price.multiply(BigDecimal.valueOf(quantity));
-            item.setSubtotal(subtotal);
-            orderItemService.save(item);
-            totalAmount = totalAmount.add(subtotal);
+        if (items != null && !items.isEmpty()) {
+            for (OrderItem item : items) {
+                item.setOrderId(order.getId());
+                item.setCreateTime(new Date());
+                // 计算小计
+                BigDecimal price = item.getProductPrice() != null ? item.getProductPrice() : BigDecimal.ZERO;
+                int quantity = item.getQuantity() != null ? item.getQuantity() : 0;
+                BigDecimal subtotal = price.multiply(BigDecimal.valueOf(quantity));
+                item.setSubtotal(subtotal);
+                orderItemService.save(item);
+                totalAmount = totalAmount.add(subtotal);
+            }
         }
 
         // 更新订单总金额

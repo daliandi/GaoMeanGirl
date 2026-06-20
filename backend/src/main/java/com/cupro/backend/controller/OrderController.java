@@ -20,8 +20,16 @@ public class OrderController {
 
     @PostMapping("/create")
     public R<Order> createOrder(@RequestBody CreateOrderRequest request) {
-        Order order = orderService.createOrder(request.getOrder(), request.getItems());
-        return R.ok("订单创建成功", order);
+        Order order = request.getOrder();
+        if (order == null) {
+            order = new Order();
+            order.setUserId(request.getUserId());
+            order.setStatus(request.getStatus() != null ? request.getStatus() : "待付款");
+            order.setRemark(request.getRemark());
+        }
+        List<OrderItem> items = request.getItems();
+        Order createdOrder = orderService.createOrder(order, items);
+        return R.ok("订单创建成功", createdOrder);
     }
 
     @GetMapping("/{id}")
@@ -73,6 +81,9 @@ public class OrderController {
      */
     @lombok.Data
     public static class CreateOrderRequest {
+        private Long userId;
+        private String status;
+        private String remark;
         private Order order;
         private List<OrderItem> items;
     }
